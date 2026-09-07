@@ -563,14 +563,24 @@
         <div class="stack">A replicated Go key-value store for studying consistency, ambiguous failures, and recovery under fault injection.</div>
         <ul class="project-summary">
           <li><b>The hard part</b> — a write can be applied and still report failure.</li>
-          <li><b>Measured</b> — linearizable under chaos; 6,017 reads/s at p99 1.7 ms on 3 nodes.</li>
+          <li><b>Measured</b> — 6,017 reads/s at p99 1.7 ms, benchmarked against etcd 3.7.1 with confounds disclosed.</li>
         </ul>
         <a class="case-link" href="https://github.com/ryderpongracic1/distrikv" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
         <ul>
+          <li><b>The ceiling — vs etcd 3.7.1</b>, the store Kubernetes keeps its cluster state in. A separate harness replays the same key format, value bytes, and open-loop Poisson arrivals against its own 3-member etcd cluster
+            <ul>
+              <li><b>The honest headline is the row I lose.</b> At matched ~6,000 reads/s, etcd's p99 is <b>0.79 ms against distrikv's 1.7 ms</b> — roughly <b>2× faster at the tail</b> while also paying a linearizable quorum round-trip I don't<span class="stat">etcd reads 2× faster</span></li>
+              <li>Why: a distrikv read answers from the key's ring-primary with no coordination, so it does strictly less work and buys a <em>strictly weaker</em> guarantee. The gap is consistent with the HTTP hop plus the internal gRPC forward that a non-primary node pays — measured at <b>46% of requests</b> (167,334 forwards over 361,026 reads)</li>
+              <li>Writes look lopsided the other way (p99 <b>4.6 ms vs 73.7 ms</b>) and I don't claim them: a durability confound means etcd's fsyncs may be absorbed by a VM page cache, and <b>both write rows achieved their offered load</b>, so neither is a ceiling at all</li>
+              <li>Two parameter mismatches are disclosed in place rather than quietly corrected — etcd ran uniform keys at 256 workers, distrikv Zipfian α=1.1 at 128 — because the run is published as it happened</li>
+              <li>The design difference is the point, not a winner: etcd serialises every key through one Raft log; distrikv gives each key's ring-primary its own WAL and fsync stream, so different parts of the key space commit in parallel</li>
+            </ul>
+          </li>
           <li><b>Throughput ceiling</b> — 3-node Docker cluster, open-loop Poisson load, 128 workers, 256B values
             <ul>
               <li>reads <b>6,017/s @ p99 1.7ms</b> · writes <b>1,200/s @ p99 4.6ms</b> · mixed <b>3,000/s @ p99 2.5ms</b> — zero errors, no saturation<span class="stat">6K reads/s</span></li>
-              <li>Open-loop generator is coordinated-omission-aware; an etcd comparison harness runs the same methodology with configs disclosed</li>
+              <li>Open-loop generator is coordinated-omission-aware: arrivals are Poisson and latency is measured from each request's <em>scheduled</em> time, so queue wait counts instead of hiding under slowed workers</li>
+              <li>Every published figure is measured from <em>inside</em> the cluster's Docker network — a host port forward adds a proxy hop and caps connections at the ephemeral port range, which measures the plumbing rather than the store</li>
             </ul>
           </li>
           <li><b>Consistent hash ring</b> — owns key placement <em>and</em> replica set selection
@@ -586,6 +596,9 @@
               <li><b>Bloom filters</b> skip SSTables on point reads at a measured <b>0.01% false-positive rate</b></li>
               <li>Hardened WAL — CRC32 framing, fsync per append, allocations cut <b>5 → 2 per append</b></li>
               <li><b>32-shard LRU block cache</b> — Zipfian (α=1.1) vs uniform on a 500K-key flushed store: <b>97.2% vs 70.9%</b> hit rate, same cluster, one flag changed<span class="stat">97.2% zipfian hit rate</span></li>
+              <li><b>Repeated on different silicon</b> to separate engine properties from one laptop's artifacts: on an M1 the same three patterns landed at <b>97.53% / 71.41% / 70.98%</b> — every rate within <b>0.6 points</b> of the M4 Pro run, same order, same 26-point Zipf-vs-uniform gap<span class="stat">ratios port across hosts</span></li>
+              <li>p50 stayed flat at 0.73–0.76 ms across all three patterns <em>while the hit rate swung 26 points</em> — confirming the read path is dominated by the network hop, not by cache hits. Absolute latency moved with the hardware; the insensitivity did not</li>
+              <li>That run's provenance is stated rather than implied: the raw JSON and cluster logs were not archived into the repo, so it is labelled a reported summary and does not satisfy the runbook's archival requirement</li>
             </ul>
           </li>
           <li><b>Per-key sequence numbering</b> — apply-if-newer replication on WAL-persisted sequence numbers
