@@ -231,12 +231,32 @@
     height: 660px;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
-  #proj .proj > ul { flex: 1 1 auto; }
-  #proj .proj > ul:not(.project-summary) { display: none; }
+  /* header, summary and case link stay put; only the detail list scrolls */
   #proj .project-summary {
     margin-top: 12px;
     padding-left: 16px;
+    flex: 0 0 auto;
+  }
+  #proj .proj > ul:not(.project-summary) {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 12px;
+    padding-bottom: 26px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+    overscroll-behavior: contain;
+  }
+  #proj .proj > ul:not(.project-summary)::-webkit-scrollbar { width: 5px; }
+  #proj .proj > ul:not(.project-summary)::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
+  #proj .proj > ul:not(.project-summary)::-webkit-scrollbar-track { background: transparent; }
+  /* fade the cut edge so it reads as "more below", not a crop */
+  #proj .proj::after {
+    content: ''; position: absolute; left: 1px; right: 1px; bottom: 1px;
+    height: 34px; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(221,216,201,0) 0%, rgba(221,216,201,0.92) 70%, var(--paper) 100%);
   }
   #proj .proj h3 { font-size: 19px; }
   #proj .proj .stack { font-size: 14px; }
@@ -339,7 +359,9 @@
     main { padding: 24px 32px 48px; }
     .xp { break-inside: avoid; }
     .proj { break-inside: avoid; }
-    #proj .proj { height: auto; }
+    #proj .proj { height: auto; overflow: visible; }
+    #proj .proj > ul:not(.project-summary) { overflow: visible; padding-right: 0; padding-bottom: 0; }
+    #proj .proj::after { display: none; }
     .sec { break-inside: avoid; }
     .reveal { opacity: 1 !important; transform: none !important; }
   }
@@ -350,7 +372,9 @@
   }
   @media (max-width: 768px) {
     #proj .proj-grid { grid-template-columns: 1fr; }
-    #proj .proj { height: auto; }
+    #proj .proj { height: auto; overflow: visible; }
+    #proj .proj > ul:not(.project-summary) { overflow: visible; padding-right: 0; padding-bottom: 0; }
+    #proj .proj::after { display: none; }
     main { padding: 32px 24px 100px; }
     .topbar { grid-template-columns: 1fr 1fr; }
     .topbar .mid { display: none; }
@@ -387,8 +411,8 @@
       <h1>Ryder<br/><span class="it">Pongracic</span></h1>
     </div>
     <div class="right">
-      <p class="reveal"><em>Backend and infrastructure engineer</em> building reliable workflows and data systems. I care about correctness, performance, recovery, and the operational details that turn a design into something people can trust.</p>
-      <p class="reveal">At <em>Amazon FinTech</em>, I shipped an asset-reclassification service that reduced a 2–3 week process to under five minutes. I also build and rigorously test distributed storage, event-processing, and analytical systems.</p>
+      <p class="reveal"><em>Backend and infrastructure engineer</em> building reliable workflows and data systems. I work at the intersection of low-level storage engineering and large-scale data problems, and I care about correctness, performance, recovery, and the operational details that turn a design into something people can trust.</p>
+      <p class="reveal">At <em>Amazon FinTech</em>, I shipped an asset-reclassification service that reduced a 2–3 week process to under five minutes. The systems I build on my own time — a replicated key-value store, an event-time stream processor, a vectorized query engine — are the same primitives that sit under ledgers, payments, and market data: correct under partial failure, recoverable after a crash, and measured rather than asserted.</p>
       <div class="meta reveal">
         <span>MS CS @ Georgia Tech '28</span>
         <a href="resume.pdf" download>Resume ↓</a>
@@ -538,10 +562,8 @@
         <h3><a href="https://github.com/ryderpongracic1/distrikv" target="_blank" rel="noopener">distrikv — Distributed Key-Value Store ↗</a></h3>
         <div class="stack">A replicated Go key-value store for studying consistency, ambiguous failures, and recovery under fault injection.</div>
         <ul class="project-summary">
-          <li><b>Problem</b> — preserve correctness through partial failures, including writes applied despite a failed response.</li>
-          <li><b>Decision</b> — model ambiguous outcomes explicitly; repair with per-key sequence numbers and an idempotent WAL.</li>
-          <li><b>Correctness</b> — chaos-tested histories remained linearizable; ~104K refused-but-applied writes converged as 373 deduplicated entries in 1–5 seconds.</li>
-          <li><b>Performance</b> — 6,017 reads/s at p99 1.7 ms and 1,200 writes/s at p99 4.6 ms on a 3-node cluster.</li>
+          <li><b>The hard part</b> — a write can be applied and still report failure.</li>
+          <li><b>Measured</b> — linearizable under chaos; 6,017 reads/s at p99 1.7 ms on 3 nodes.</li>
         </ul>
         <a class="case-link" href="https://github.com/ryderpongracic1/distrikv" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
         <ul>
@@ -584,53 +606,70 @@
 
       <!-- stormglass -->
       <article class="proj reveal">
-        <div class="pkn"><span>Flagship · Aug 2026</span><span>C++20 · Event-time · CMake</span></div>
+        <div class="pkn"><span>Flagship · Aug 2026 — Sep 2026</span><span>C++20 · Event-time · Flink 2.3</span></div>
         <h3><a href="https://github.com/ryderpongracic1/stormglass" target="_blank" rel="noopener">stormglass — Event-Time Stream Processor ↗</a></h3>
-        <div class="stack">A C++ event processor with keyed parallelism, event-time windows, and crash-safe checkpoint recovery.</div>
+        <div class="stack">A C++20 event-time stream processor with keyed parallelism, windowing, and crash-recoverable state — benchmarked against Apache Flink.</div>
         <ul class="project-summary">
-          <li><b>Problem</b> — keep window results correct through late events, duplicate delivery, multi-source fan-in, and crashes.</li>
-          <li><b>Decision</b> — min-combine watermarks, align checkpoints across channels, and reject torn snapshots.</li>
-          <li><b>Correctness</b> — 100 seeded differential runs had zero mismatches; five mid-alignment crash runs restored with zero missing or duplicated results.</li>
-          <li><b>Performance</b> — ~8.5–9.0M records/s single-threaded; batching cut per-record hand-off overhead by 44–56%.</li>
+          <li><b>The hard part</b> — correct event-time results through late data, fan-in, and mid-checkpoint crashes.</li>
+          <li><b>Measured</b> — 9.07M rec/s at one worker, 30.02M at four — 4.62× and 4.55× Apache Flink 2.3.0.</li>
         </ul>
         <a class="case-link" href="https://github.com/ryderpongracic1/stormglass" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
         <ul>
+          <li><b>Matched comparison vs Apache Flink 2.3.0</b> — same 100M-record binary fixture, same keyed 1s tumbling sum/count, checkpointing disabled on both sides, one warm-up plus three measured jobs at each parallelism, on a 10-core M1 Max under OpenJDK 17
+            <ul>
+              <li><b>N=1: 9.07M vs 1.96M rec/s — 4.62×</b> · N=2: 14.03M vs 3.62M — 3.87× · <b>N=4: 30.02M vs 6.59M — 4.55×</b> · N=8: 28.23M vs 6.98M — 4.04×<span class="stat">4.62× flink @ n=1</span></li>
+              <li>The comparison is only credible if both engines computed the same thing, so the harness checks that: all <b>24 measured jobs</b> consumed 100,000,000 records, emitted <b>66,843,149</b> window results with zero late drops, and produced byte-identical XOR <em>and</em> wrapping-sum digests — a differing count, drop total, or digest fails the run<span class="stat">identical checksums</span></li>
+              <li>Getting the semantics to line up was the real work: stormglass's watermark frontier is exclusive and Flink's is inclusive-millisecond, so the adapter converts rather than letting a boundary discrepancy quietly show up as a throughput win</li>
+              <li><b>Scaling: 3.31× from N=1 to N=4</b>, then N=8 falls ~6% below N=4 — so the defensible claim is "scales through four workers and plateaus by eight," not linear scaling<span class="stat">30.02M rec/s</span></li>
+              <li><b>What this is not</b> — a single-host comparison of the keyed window path. It does not measure distributed network shuffle, durable sources or sinks, checkpointing, rescaling, or production operations, and it is not a general claim that stormglass outperforms Flink</li>
+            </ul>
+          </li>
           <li><b>The correctness property</b> — an <em>unmodified</em> oracle, fed the same deterministic input, computes exactly the engine's drop/fire decisions
             <ul>
-              <li>Single-source differential: <b>100 seeds × 10K records, 0 mismatches</b><span class="stat">0 mismatches</span></li>
-              <li>Cross-N proof: N in {1, 2, 4, 8} × 3 disorder profiles — every N matches both the oracle <em>and</em> the single-threaded run on result set and drops, so <b>parallelism is invisible to the semantics</b></li>
-              <li>Multi-source: K in {1, 2, 3} over both engines — <b>engine_drop == oracle_drop</b> exactly (1,312/1,312 on a K=3 heavy-tailed run, 50 seeds)<span class="stat">143 tests</span></li>
+              <li>Cross-N matrix: <b>100 seeds × 10K records × N in {1, 2, 4, 8}</b>, tumbling and sliding, heavy-tailed disorder — every N matches both the oracle <em>and</em> the single-worker run on result set and drop count, so <b>parallelism is invisible to the semantics</b><span class="stat">0 mismatches</span></li>
+              <li>Engine/oracle drops agree exactly on each workload — 36,429 tumbling, 38,925 sliding, 36,316 on K=3 multi-source at N=4 — rather than agreeing on totals while diverging per record</li>
+              <li>Suite is <b>153 GoogleTest cases</b>, run under ASan/UBSan <em>and</em> ThreadSanitizer on both Linux x86-64 and macOS arm64 in CI<span class="stat">153 tests</span></li>
             </ul>
           </li>
           <li><b>Multi-source fan-in</b> — K independent sources merged ahead of an unchanged pipeline
             <ul>
               <li>Watermark is the running <b>MIN across active channels</b>, emitted only on strict advance so it can never regress; a resumed idle source re-pins the MIN and its records fall through the <em>existing</em> lateness policy — no special case</li>
               <li>Idleness is a <b>deterministic empty-pull timeout</b>, never wall-clock — the whole reason the oracle can replay the merged trajectory at all</li>
-              <li>Real <b>K-way Chandy-Lamport barrier alignment</b>: the Nth merged barrier lands at exactly N·Σ(intervals), which is a direct proof that no record leaked past a channel's barrier and none went missing</li>
-              <li>Idle channels are excluded from the alignment set — without that, an active channel blocks forever on a quiet source (proven as a liveness test, not assumed)</li>
+              <li>Blocking barrier alignment across channels: the Nth merged barrier lands at exactly N·Σ(intervals), which is a direct check that no record leaked past a channel's barrier and none went missing. It is <em>in-process</em> alignment inspired by distributed snapshotting — not a networked Chandy–Lamport implementation that captures arbitrary in-flight messages, and the docs say so</li>
+              <li>Idle and exhausted channels are excluded from the alignment set — without that, an active channel blocks forever on a quiet source (proven as a liveness test, not assumed)</li>
             </ul>
           </li>
-          <li><b>Keyed parallelism, shared-nothing</b> — records hash-routed by <code>FNV-1a(key) % N</code> so each worker owns a disjoint slice of state
+          <li><b>Keyed parallelism, shared-nothing</b> — records hash-routed by <code>FNV-1a(key) % N</code> so each worker owns a disjoint key set, its own window state, watermark tracker, and sink
             <ul>
-              <li>Distributed checkpointing is all-or-nothing: a partial partition set is a <b>torn</b> global checkpoint and is never restored from</li>
-              <li>Snapshot restore costs <b>1.73 ms</b> — reported separately from the toy source's O(offset) replay so the harness cost never masks the real one<span class="stat">1.73 ms restore</span></li>
+              <li>The router moves <b>one batch per worker queue</b> instead of locking and notifying per record; watermarks, barriers, and end-of-stream sentinels travel in-band and stay FIFO-ordered within each worker</li>
+              <li>Restore selects the newest offset for which <em>every</em> partition has a CRC-valid snapshot — a partial or corrupt partition set is a <b>torn</b> global checkpoint and is never restored from</li>
+              <li>Checkpoint write <b>0.383 ms mean</b> (1,000 panes, including file fsync, rename, and directory fsync); N=4 state load <b>5.70 ms median</b> — reported separately from the toy generator's O(offset) 72.8 ms replay, so harness cost never masks the real one<span class="stat">0.383 ms ckpt write</span></li>
+              <li>Watermark cost tracks windows reaching an end boundary, not retained state: throughput holds at <b>9.44–9.55M rec/s with 20,000 live panes</b></li>
             </ul>
           </li>
-          <li><b>Crash recovery under the nastiest timing</b> — fork + SIGKILL landed <em>mid-barrier-alignment</em>, with epoch N never emitted
+          <li><b>Crash recovery, and the guarantee it actually earns</b> — fork + real <code>SIGKILL</code>, then compare the union of pre-crash and post-restore output against the oracle
             <ul>
-              <li>Restore falls back to the last fully-aligned checkpoint: <b>5/5 runs, 0 missing, 0 duplicated</b><span class="stat">0 missing</span></li>
-              <li>Plus 20 between-checkpoint kills, 6 mid-checkpoint, and a partitioned torn-checkpoint nemesis at N in {2, 4} — all 0 missing</li>
+              <li><b>26 confirmed scenarios</b> — 7 between checkpoints, 7 during checkpoint writes, 7 with torn partition sets, 5 landed <em>mid-barrier-alignment</em> — with <b>zero missing results</b> in every one<span class="stat">26/26 zero missing</span></li>
+              <li>The harness also observed <b>771 replay duplicates</b>, so the claim is tested <b>at-least-once</b>, not exactly-once. The five mid-alignment kills had zero duplicates only because nothing had been emitted yet — that shows recovery from a partial cut, not a general property, and it is written down that way</li>
+              <li>End-to-end exactly-once needs a transactional sink and input deduplication that this source/sink architecture doesn't have; a key-only upsert isn't sufficient, because an older replay can overwrite a newer late-window revision</li>
             </ul>
           </li>
-          <li><b>Measured honestly, including where it doesn't hold up</b>
+          <li><b>A hardening audit that found real defects, not cosmetic ones</b>
             <ul>
-              <li>Single-threaded core <b>~8.5–9.0M rec/s</b> on a quiet box; an earlier 1.8M figure was measured under contention and is <em>retracted</em> rather than quietly dropped</li>
-              <li>The <code>SourceMerge</code> wrapper costs <b>~11%</b> where the noise floor is low enough to resolve it — and that cost <b>does not grow with fan-in</b> (K=3 outruns K=1 on both machines, since higher K coalesces watermark advances)</li>
-              <li>Alignment at ~10 epochs is <b>below the run-to-run variance</b> — stated as bounded, not free, because the sign of the median delta flips between runs</li>
-              <li>The N≥4 scaling curve <em>regressed</em>; per-record Router hand-off was the cause, and batching cut that overhead <b>44–56%</b> — the multicore re-measurement is still pending and is labeled as such</li>
+              <li><b>Pending re-fire set was missing from the checkpoint</b> — a fired window accepts a late record, checkpoints, then dies, and restore loads the updated sum but never emits it. Fixed by checkpoint format v3; v1/v2 snapshots <em>cannot</em> be retroactively repaired, so they aren't described as if they were</li>
+              <li>An exhausted source stayed in the watermark minimum and pinned progress; exceptions escaping router/worker entry points reached <code>std::terminate</code> and left a blocked router with no shutdown protocol; independent per-partition retention could prune the last common recovery cut; sink and directory-fsync failures were reported as success</li>
+              <li>A CRC-valid but malformed snapshot could reserve an enormous allocation before bounds checking — pane and window counts are now bounded by available bytes first</li>
+              <li>The sanitizer flag could silently no-op, so a "sanitizer" build proved nothing; a failed runtime probe now fails configuration outright</li>
             </ul>
           </li>
-          <li><b>Cross-platform discipline</b> — <code>std::uniform_int_distribution</code> is implementation-defined, so libstdc++ and libc++ generate different streams and different absolute counts (1,312 vs 1,241). The invariant isn't the count, it's <b>engine == oracle on each platform independently</b> — verified on both</li>
+          <li><b>Measured honestly, including what got retracted</b>
+            <ul>
+              <li>An earlier <b>44–56% batching hand-off improvement</b> appears in the project's own history; the audit did not reproduce that before/after experiment, so it is <b>withdrawn from the claims</b> rather than left standing because it was flattering</li>
+              <li>Likewise an early 1.8M rec/s figure measured under contention — retracted, not quietly dropped</li>
+              <li>Native microbenchmarks and the Flink workload drive different output rates and source paths, so their absolute numbers are published separately instead of being merged into one headline throughput number</li>
+              <li><code>std::uniform_int_distribution</code> is implementation-defined, so libstdc++ and libc++ generate different streams and different absolute drop counts. The invariant isn't the count, it's <b>engine == oracle on each platform independently</b> — verified on both</li>
+            </ul>
+          </li>
         </ul>
       </article>
 
@@ -640,10 +679,8 @@
         <h3><a href="https://github.com/ryderpongracic1/vexq" target="_blank" rel="noopener">vexq — Vectorized SQL Query Engine ↗</a></h3>
         <div class="stack">A Go analytical query engine spanning columnar storage, SQL planning, and vectorized parallel execution.</div>
         <ul class="project-summary">
-          <li><b>Problem</b> — build a complete analytical engine, then identify what actually limits parallel queries.</li>
-          <li><b>Decision</b> — profile first; target I/O and allocation pressure rather than microbenchmark-friendly SIMD.</li>
-          <li><b>Correctness</b> — a 72-query oracle passes across serial, parallel, optimizer-off, and stacked-filter paths.</li>
-          <li><b>Performance</b> — join-build allocations fell from 1.2M to 1.5K per operation; Q1 reached 8.6× on 14 cores and 22 ms versus DuckDB's 19 ms.</li>
+          <li><b>The hard part</b> — finding what actually caps parallel queries instead of guessing.</li>
+          <li><b>Measured</b> — Q1 at 8.6× on 14 cores, 22 ms against DuckDB's 19 ms.</li>
         </ul>
         <a class="case-link" href="https://github.com/ryderpongracic1/vexq" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
         <ul>
@@ -703,10 +740,8 @@
         <h3><a href="https://github.com/ryderpongracic1/wildfire-simulator" target="_blank" rel="noopener">Wildfire Spread Simulator ↗</a></h3>
         <div class="stack">Geospatial fire propagation in C++ — and a lesson in proving a model actually responds to its inputs.</div>
         <ul class="project-summary">
-          <li><b>Problem</b> — the original simulation produced the same burn shape regardless of wind, slope, or moisture inputs.</li>
-          <li><b>Decision</b> — replace it with deterministic time-of-arrival propagation driven by directional Rothermel rate-of-spread.</li>
-          <li><b>Correctness</b> — 15 C++ physics cases and 44 API tests validate shape response, with every key regression test failing against the old model.</li>
-          <li><b>Performance</b> — rebuilt the parallel step without full-grid copies, reducing the benchmark from 1.27 seconds to 0.20 seconds.</li>
+          <li><b>The hard part</b> — the model produced the same burn shape regardless of wind, slope, or moisture.</li>
+          <li><b>Measured</b> — 15 physics and 44 API tests pin shape response; 1.27 s → 0.20 s.</li>
         </ul>
         <a class="case-link" href="https://github.com/ryderpongracic1/wildfire-simulator" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
         <ul>
@@ -745,10 +780,8 @@
         </h3>
         <div class="stack">Best AI Hack winner · AI repository &amp; code documentation tool.</div>
         <ul class="project-summary">
-          <li><b>Problem</b> — generate useful documentation across a repository without destroying source structure or blocking on one model provider.</li>
-          <li><b>Decision</b> — order work by dependency graph, preserve source with libcst, and fail over across providers and API keys.</li>
-          <li><b>Correctness</b> — post-hack hardening fixed dependency inversion, zip-slip, and OAuth token handling; the suite grew from zero to 38 tests.</li>
-          <li><b>Outcome</b> — won Best AI Hack and ships documented branches with direct pull-request links plus real-time progress.</li>
+          <li><b>The hard part</b> — document a whole repo without destroying source structure or trusting one provider.</li>
+          <li><b>Outcome</b> — won Best AI Hack; hardened from zero to 38 tests afterward.</li>
         </ul>
         <a class="case-link" href="https://github.com/ryderpongracic1/CodeScribe" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
         <ul>
@@ -775,10 +808,8 @@
         <h3><a href="https://github.com/ryderpongracic1/wikipedia-analysis" target="_blank" rel="noopener">Wikipedia Citation Network ↗</a></h3>
         <div class="stack">7M articles · 1.2B links · in a graph DB.</div>
         <ul class="project-summary">
-          <li><b>Problem</b> — ingest and analyze a 500GB+ citation dataset without loading it into memory or losing progress on failure.</li>
-          <li><b>Decision</b> — stream XML with bounded memory and use restartable, idempotent graph writes.</li>
-          <li><b>Correctness</b> — 108 unit and four live Neo4j/GDS integration tests run with zero skips in CI.</li>
-          <li><b>Scale</b> — loaded 7M+ articles and 1.2B+ links while reducing peak ingest memory from 747 MB to 179 MB.</li>
+          <li><b>The hard part</b> — analyze a 500GB+ dataset without holding it in memory or losing progress.</li>
+          <li><b>Measured</b> — 7M+ articles, 1.2B+ links; peak ingest memory 747 MB → 179 MB.</li>
         </ul>
         <a class="case-link" href="https://github.com/ryderpongracic1/wikipedia-analysis" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
         <ul>
