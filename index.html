@@ -1,995 +1,232 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Ryder Pongracic — Backend &amp; Infrastructure Engineer</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Ryder Pongracic is a backend and infrastructure engineer building reliable workflows, distributed systems, data platforms, and performance-critical software.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #e8e2d5;
-    --paper: #ddd8c9;
-    --ink: #1c1f1b;
-    --dim: #68685e;
-    --rule: #b5b298;
-    --accent: #2d3a8c;
-    --accent2: #6b4ab5;
-    --mono: 'DM Mono', ui-monospace, Menlo, monospace;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--mono);
-    font-size: 14px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    text-transform: lowercase;
-    font-feature-settings: "ss01";
-    cursor: none;
-  }
-  @media (hover: none) { body { cursor: auto; } }
-
-  /* halftone bg */
-  body::before {
-    content: "";
-    position: fixed; inset: 0;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0.38;
-    background-image:
-      radial-gradient(circle, rgba(45,58,140,0.62) 1.2px, transparent 1.6px),
-      radial-gradient(circle, rgba(107,74,181,0.46) 1.0px, transparent 1.4px);
-    background-size: 14px 14px, 22px 22px;
-    background-position: 0 0, 7px 11px;
-    mix-blend-mode: multiply;
-  }
-
-  /* cursor spotlight */
-  .cursor-glow {
-    position: fixed; left: 0; top: 0;
-    width: 520px; height: 520px;
-    margin-left: -260px; margin-top: -260px;
-    pointer-events: none; z-index: 2;
-    background: radial-gradient(circle, rgba(100,120,210,0.40) 0%, rgba(100,120,210,0.12) 35%, transparent 70%);
-    mix-blend-mode: multiply;
-    transform: translate3d(50vw, 50vh, 0);
-    opacity: 1;
-  }
-  .cursor-ring {
-    position: fixed; left: 0; top: 0;
-    width: 10px; height: 10px;
-    margin-left: -5px; margin-top: -5px;
-    pointer-events: none; z-index: 4;
-    background: var(--accent);
-    border-radius: 50%;
-    transform: translate3d(50vw, 50vh, 0);
-    transition: opacity 0.2s ease, width 0.18s ease, height 0.18s ease, margin 0.18s ease;
-    opacity: 0.88;
-    mix-blend-mode: multiply;
-  }
-  .cursor-ring::before {
-    content: ""; position: absolute; inset: -8px;
-    border: 1px solid var(--accent);
-    border-radius: 50%;
-    opacity: 0.32;
-  }
-  body.cursor-hot .cursor-ring { width: 22px; height: 22px; margin-left: -11px; margin-top: -11px; }
-  @media (hover: none) { .cursor-glow, .cursor-ring { display: none; } }
-
-  main {
-    max-width: 1200px; margin: 0 auto;
-    padding: 56px 56px 160px;
-    position: relative; z-index: 3;
-  }
-
-  /* topbar */
-  .topbar {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 24px;
-    align-items: baseline;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--ink);
-    margin-bottom: 80px;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .topbar .mid { font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 14px; }
-  .topbar .right { text-align: right; }
-  .topbar a { color: var(--ink); text-decoration: none; margin-left: 18px; }
-  .topbar a:hover { color: var(--accent); }
-  /* print button in contact section */
-  .contact .print-btn {
-    appearance: none; -webkit-appearance: none;
-    background: none; border: none; padding: 0; margin: 0;
-    font: inherit; font-size: 13px; color: var(--ink); cursor: none;
-    text-transform: lowercase; border-bottom: 1px solid var(--rule);
-  }
-  .contact .print-btn:hover { border-color: var(--accent); color: var(--accent); }
-
-  /* hero */
-  .hero {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 56px;
-    margin-bottom: 120px;
-    align-items: end;
-  }
-  .hero h1 {
-    font-weight: 500;
-    font-size: clamp(48px, 8vw, 96px);
-    line-height: 0.86;
-    margin: 0;
-    letter-spacing: -0.04em;
-    text-transform: lowercase;
-  }
-  .hero h1 .it { font-weight: 300; }
-  .hero .right p {
-    font-size: 16px;
-    line-height: 1.4;
-    font-weight: 300;
-    margin: 0 0 20px;
-    max-width: 38ch;
-    text-wrap: pretty;
-  }
-  .hero .meta {
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--dim);
-    display: flex; gap: 28px; flex-wrap: wrap;
-    margin-top: 28px;
-  }
-  .hero .meta a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); padding-bottom: 2px; }
-  .hero .meta a:hover { border-color: var(--accent); color: var(--accent); }
-  .hero .meta-break { flex-basis: 100%; height: 0; }
-  .hero .meta .meta-btn {
-    appearance: none; -webkit-appearance: none;
-    background: none; border: none; padding: 0 0 2px; margin: 0;
-    font: inherit; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--ink); cursor: none; border-bottom: 1px solid var(--rule);
-  }
-  .hero .meta .meta-btn:hover { border-color: var(--accent); color: var(--accent); }
-
-  /* section heads */
-  .sec { margin-top: 96px; }
-  .sec-head {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 24px;
-    align-items: baseline;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--ink);
-    margin-bottom: 36px;
-  }
-  .sec-head .num { font-size: 11px; letter-spacing: 0.08em; color: var(--dim); }
-  .sec-head .title { font-weight: 500; font-size: 14px; text-align: center; letter-spacing: 0.08em; }
-  .sec-head .right { font-size: 11px; letter-spacing: 0.08em; color: var(--dim); text-transform: uppercase; }
-
-  /* experience / education rows */
-  .xp {
-    display: grid;
-    grid-template-columns: 200px 1fr 200px;
-    gap: 24px;
-    padding: 24px 0;
-    border-bottom: 1px solid var(--rule);
-    align-items: start;
-  }
-  .xp:last-child { border-bottom: none; }
-  .xp .when { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); padding-top: 8px; }
-  .xp .role { font-size: 18px; line-height: 1.3; font-weight: 500; margin: 0 0 4px; letter-spacing: 0; }
-  .xp .org { font-weight: 300; font-size: 18px; color: var(--dim); margin-bottom: 10px; }
-  .xp .tools {
-    margin: -4px 0 12px;
-    color: var(--dim);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .xp .org a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
-  .xp .org a:hover { color: var(--accent); border-color: var(--accent); }
-  .xp ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.6; max-width: 62ch; }
-  .xp li { margin-bottom: 5px; }
-  .xp li b { font-weight: 600; color: var(--ink); }
-  .xp li > ul { margin-top: 4px; }
-  .xp li > ul > li { color: var(--dim); margin-bottom: 3px; }
-  .xp .where { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); padding-top: 8px; text-align: right; }
-  /* GPA badge */
-  .gpa {
-    display: inline-block;
-    font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
-    background: rgba(45,58,140,0.09); color: var(--accent);
-    padding: 2px 7px; border-radius: 2px; margin-left: 10px;
-    font-weight: 500; vertical-align: middle;
-  }
-
-  /* project cards */
-  .proj-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 32px;
-  }
-  .proj {
-    background: var(--paper);
-    padding: 28px 28px 24px;
-    border: 1px solid var(--rule);
-    position: relative;
-    transition: transform .25s, box-shadow .25s;
-  }
-  .proj:hover { transform: translateY(-2px); box-shadow: 0 12px 32px -16px rgba(0,0,0,0.16); }
-  .proj.feature { grid-column: 1 / -1; padding: 36px 36px 28px; }
-  /* projects section runs 3-up; archive keeps its 2-up rhythm */
-  #proj .proj-grid { grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  #proj .proj {
-    padding: 24px 22px 20px;
-    height: 660px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  /* header, summary and case link stay put; only the detail list scrolls */
-  #proj .project-summary {
-    margin-top: 12px;
-    padding-left: 16px;
-    flex: 0 0 auto;
-  }
-  #proj .proj > ul:not(.project-summary) {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    padding-right: 12px;
-    padding-bottom: 26px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--rule) transparent;
-    overscroll-behavior: contain;
-  }
-  #proj .proj > ul:not(.project-summary)::-webkit-scrollbar { width: 5px; }
-  #proj .proj > ul:not(.project-summary)::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
-  #proj .proj > ul:not(.project-summary)::-webkit-scrollbar-track { background: transparent; }
-  /* fade the cut edge so it reads as "more below", not a crop */
-  #proj .proj::after {
-    content: ''; position: absolute; left: 1px; right: 1px; bottom: 1px;
-    height: 34px; pointer-events: none;
-    background: linear-gradient(to bottom, rgba(221,216,201,0) 0%, rgba(221,216,201,0.92) 70%, var(--paper) 100%);
-  }
-  #proj .proj h3 { font-size: 19px; }
-  #proj .proj .stack { font-size: 14px; }
-  #proj .proj ul { font-size: 13px; padding-left: 15px; }
-  .proj .pkn {
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--dim);
-    margin-bottom: 12px;
-    display: flex; justify-content: space-between; gap: 16px;
-  }
-  .proj h3 { font-weight: 500; font-size: 22px; line-height: 1.05; margin: 0 0 4px; letter-spacing: -0.015em; text-wrap: balance; }
-  .proj.feature h3 { font-size: 28px; }
-  .proj h3 a { color: var(--ink); text-decoration: none; }
-  .proj h3 a:hover { color: var(--accent); }
-  .proj h3 .aux { font-size: 13px; font-weight: 300; margin-left: 10px; opacity: 0.7; }
-  .proj .stack { font-weight: 300; font-size: 15px; color: var(--dim); margin-bottom: 14px; }
-  .proj ul { margin: 8px 0 0; padding-left: 16px; font-size: 13.5px; line-height: 1.65; }
-  .proj li { margin-bottom: 5px; }
-  .proj li b { font-weight: 600; }
-  .proj li > ul { margin-top: 4px; }
-  .proj li > ul > li { color: var(--dim); font-size: 0.95em; margin-bottom: 3px; }
-  .proj .stat {
-    display: inline-block;
-    background: rgba(45,58,140,0.09); color: var(--accent);
-    font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;
-    padding: 2px 7px; border-radius: 2px; margin-left: 4px; font-weight: 500;
-  }
-  .proj .case-link {
-    display: inline-block;
-    margin-top: 16px;
-    padding-bottom: 2px;
-    border-bottom: 1px solid var(--rule);
-    color: var(--ink);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-decoration: none;
-    text-transform: uppercase;
-  }
-  .proj .case-link:hover { color: var(--accent); border-color: var(--accent); }
-
-  /* contact */
-  .contact {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 56px;
-    align-items: end;
-    padding: 24px 0 8px;
-  }
-  .contact .big { font-weight: 400; font-size: clamp(32px, 5vw, 56px); line-height: 1.1; margin: 0; letter-spacing: -0.03em; }
-  .contact .big .it { font-weight: 300; }
-  .contact-note { max-width: 46ch; margin: 20px 0 18px; color: var(--dim); }
-  .contact-cta {
-    display: inline-block;
-    padding: 8px 12px;
-    border: 1px solid var(--ink);
-    color: var(--ink);
-    text-decoration: none;
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .contact-cta:hover { color: var(--accent); border-color: var(--accent); }
-  .contact dl {
-    margin: 0; padding: 0;
-    display: grid;
-    grid-template-columns: 100px 1fr;
-    gap: 12px 16px;
-    font-size: 13px;
-  }
-  .contact dt { color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; padding-top: 3px; }
-  .contact dd { margin: 0; }
-  .contact dd a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
-  .contact dd a:hover { border-color: var(--accent); color: var(--accent); }
-
-  footer {
-    margin-top: 80px;
-    padding-top: 14px;
-    border-top: 1px solid var(--ink);
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 24px; align-items: baseline;
-    font-size: 11px; letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
-  footer .mid { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--ink); }
-  footer .right { text-align: right; }
-
-  /* scroll-reveal */
-  .reveal { opacity: 0; transform: translateY(8px); transition: opacity .8s ease, transform .8s ease; }
-  .reveal.on { opacity: 1; transform: translateY(0); }
-
-  /* print / PDF export */
-  @media print {
-    body::before, .cursor-glow, .cursor-ring { display: none !important; }
-    body { cursor: auto; background: #f8f5ee; }
-    .topbar .right { display: none; }
-    main { padding: 24px 32px 48px; }
-    .xp { break-inside: avoid; }
-    .proj { break-inside: avoid; }
-    #proj .proj { height: auto; overflow: visible; }
-    #proj .proj > ul:not(.project-summary) { overflow: visible; padding-right: 0; padding-bottom: 0; }
-    #proj .proj::after { display: none; }
-    .sec { break-inside: avoid; }
-    .reveal { opacity: 1 !important; transform: none !important; }
-  }
-
-  /* responsive */
-  @media (max-width: 1080px) {
-    #proj .proj-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 768px) {
-    #proj .proj-grid { grid-template-columns: 1fr; }
-    #proj .proj { height: auto; overflow: visible; }
-    #proj .proj > ul:not(.project-summary) { overflow: visible; padding-right: 0; padding-bottom: 0; }
-    #proj .proj::after { display: none; }
-    main { padding: 32px 24px 100px; }
-    .topbar { grid-template-columns: 1fr 1fr; }
-    .topbar .mid { display: none; }
-    .hero { grid-template-columns: 1fr; gap: 32px; margin-bottom: 72px; }
-    .xp { grid-template-columns: 1fr; gap: 8px; }
-    .xp .where { text-align: left; }
-    .proj-grid { grid-template-columns: 1fr; }
-    .proj.feature { grid-column: auto; }
-    .contact { grid-template-columns: 1fr; gap: 32px; }
-    footer { grid-template-columns: 1fr 1fr; }
-    footer .mid { display: none; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ryder Pongracic | Backend &amp; Infrastructure Engineering</title>
+  <meta name="description" content="Ryder Pongracic, incoming backend infrastructure engineer at Tesla and Georgia Tech CS graduate. Experience, research and projects in storage, stream processing and databases.">
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: auto;
+      max-width: 68rem;
+      padding: 0 clamp(1.2rem, 5vw, 4rem);
+      color: #202932;
+      background: white;
+      font: 1rem/1.58 "Helvetica Neue", Arial, sans-serif;
+    }
+    a, button { color: #154f9b; text-decoration: underline; text-underline-offset: .19em; text-decoration-thickness: 1px }
+    a:hover, button:hover { color: #113462; text-decoration-thickness: 2px }
+    :focus-visible { outline: 2px solid #154f9b; outline-offset: 4px }
+    button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer }
+    h1, h2, h3, p, ul, dl, dd { margin: 0 }
+    h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; line-height: 1.1 }
+    h1 { font-size: clamp(2.45rem, 6vw, 4.35rem); letter-spacing: -.035em }
+    h2 { color: #174780; font-size: 1.65rem }
+    h3 { font-size: 1.2rem; line-height: 1.35 }
+    header { padding: clamp(2.2rem, 6vw, 4.8rem) 0 2rem; display: grid; grid-template-columns: 1fr auto; gap: 2rem }
+    header p { max-width: 36em; margin-top: 1.2rem; font: 1.28rem/1.5 Georgia, serif }
+    address { font-style: normal; display: grid; align-content: start; gap: .3rem; padding-top: .55rem }
+    address a:last-child { font-weight: bold; margin-top: .4rem }
+    nav, footer { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; font-size: .95rem; align-items: baseline }
+    nav { border-top: 2px solid #202932; padding: .9rem 0 }
+    nav a { color: inherit; text-decoration: none }
+    nav a:hover { text-decoration: underline }
+    section { border-top: 1px solid #acb8c5; display: grid; grid-template-columns: 21% 1fr; padding: 2.2rem 0 2.6rem }
+    article + article { margin-top: 1.8rem }
+    .heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem }
+    .date, .role { color: #495966 }
+    .date { font-size: .92rem; font-variant-numeric: tabular-nums }
+    .role { margin-top: .15rem }
+    p + p, article p:not(.role), ul { margin-top: .65rem }
+    ul { padding-left: 1.15rem }
+    li { padding-left: .2rem }
+    li + li { margin-top: .45rem }
+    li::marker { color: #66798c }
+    #proj article + article { border-top: 1px solid #d2d9df; padding-top: 1.8rem }
+    table { margin: 1.1rem 0; border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .94rem }
+    caption { text-align: left; font-weight: bold; margin-bottom: .35rem }
+    td, th { padding: .32rem .25rem; border-bottom: 1px solid #d2d9df; text-align: right }
+    tr > :first-child { text-align: left }
+    tbody th { font-weight: normal }
+    dt { font-weight: bold }
+    dd + dt { margin-top: 1.1rem }
+    footer { border-top: 2px solid #202932; padding: 1.4rem 0 3rem }
+    footer a:last-child { margin-left: auto }
+    @media (max-width: 49rem) {
+      header, section { display: block }
+      address { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-top: 1rem }
+      address a:last-child { margin: 0 }
+      header p { font-size: 1.13rem }
+      nav, footer { column-gap: 1rem }
+      h2 { margin-bottom: 1.4rem }
+      section { padding: 1.65rem 0 2rem }
+      .heading { display: block }
+      .date { display: block; margin-top: .2rem }
+      footer a:last-child { margin: 0 }
+    }
+    @media print {
+      body { padding: 0; font-size: 10pt; line-height: 1.35; max-width: none }
+      header { padding: 0 0 12pt; display: flex; justify-content: space-between }
+      header p { font-size: 12pt }
+      h1 { font-size: 28pt }
+      address { display: grid; margin: 0 }
+      nav, footer, a[download] { display: none }
+      section { display: block; padding: 12pt 0 }
+      h2 { margin-bottom: 10pt; font-size: 16pt }
+      h3 { font-size: 12pt }
+      p, table, li, dd { break-inside: avoid }
+      h2, .heading, dt, .role { break-after: avoid }
+      a { color: inherit; text-decoration: none }
+    }
+  </style>
 </head>
-<body>
-<div class="cursor-glow" aria-hidden="true"></div>
-<div class="cursor-ring" aria-hidden="true"></div>
-
-<main>
-  <div class="topbar">
-    <div class="left">Ryder Pongracic — Atlanta, GA</div>
-    <div class="mid">vol. i</div>
-    <div class="right">
-      <a href="#xp">Work</a>
-      <a href="#edu">Education</a>
-      <a href="#proj">Projects</a>
-      <a href="#archive">Archive</a>
-      <a href="#contact">Contact</a>
+<body id="top">
+  <header>
+    <div>
+      <h1>Ryder Pongracic</h1>
+      <p>I’m a backend and infrastructure engineer in Atlanta. I build storage engines, stream processors and distributed services. My work focuses on how these systems perform under load and what happens to the data when a process fails.</p>
     </div>
-  </div>
-
-  <section class="hero">
-    <div class="left">
-      <h1>Ryder<br/><span class="it">Pongracic</span></h1>
-    </div>
-    <div class="right">
-      <p class="reveal"><em>Backend and infrastructure engineer</em> building reliable workflows and data systems. I work at the intersection of low-level storage engineering and large-scale data problems, and I care about correctness, performance, recovery, and the operational details that turn a design into something people can trust.</p>
-      <p class="reveal">At <em>Amazon FinTech</em>, I shipped an asset-reclassification service that reduced a 2–3 week process to under five minutes. The systems I build on my own time — a replicated key-value store, an event-time stream processor, a vectorized query engine — are the same primitives that sit under ledgers, payments, and market data: correct under partial failure, recoverable after a crash, and measured rather than asserted.</p>
-      <div class="meta reveal">
-        <span>MS CS @ Georgia Tech '28</span>
-        <a href="resume.pdf" download>Resume ↓</a>
-        <button class="meta-btn" onclick="window.print()">Portfolio PDF ↓</button>
-        <span class="meta-break"></span>
-        <a href="https://github.com/ryderpongracic1" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="https://www.linkedin.com/in/rpongracic" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a href="mailto:ryderjmp@gmail.com">Email ↗</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─── § 01  Work ─────────────────────────────────────────────── -->
-  <section class="sec" id="xp">
-    <div class="sec-head">
-      <span class="num">§ 01</span>
-      <span class="title">Experience</span>
-      <span class="right">Production · research · web</span>
-    </div>
-
-    <div class="xp reveal">
-      <div class="when">Jun 2026 — Aug 2026</div>
+    <address>
+      <a href="mailto:ryderjmp@gmail.com">ryderjmp@gmail.com</a>
+      <a href="https://github.com/ryderpongracic1">GitHub</a>
+      <a href="https://www.linkedin.com/in/rpongracic">LinkedIn</a>
+      <a href="resume.pdf" download="Ryder_Pongracic_Resume.pdf">Download résumé (PDF)</a>
+    </address>
+  </header>
+  <nav aria-label="Sections">
+    <a href="#xp">Experience</a>
+    <a href="#edu">Education</a>
+    <a href="#proj">Engineering projects</a>
+    <a href="#archive">Additional work</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <main>
+    <section id="xp">
+      <h2>Experience</h2>
       <div>
-        <h3 class="role">Software Development Engineer Intern</h3>
-        <div class="org">Amazon &nbsp;·&nbsp; FinTech</div>
-        <div class="tools">Java · AWS Lambda · Step Functions · DynamoDB · Athena · TypeScript CDK</div>
-        <ul>
-          <li><b>Owned the design and production delivery</b> of an asset-reclassification workflow, reducing a <b>2–3 week</b> cross-team process to <b>under five minutes</b> and closing a data-integrity gap that could orphan assets and disrupt general-ledger postings.</li>
-          <li>Designed transaction-guarded <b>idempotency and duplicate suppression</b> across 25-way concurrent batch execution; processed <b>13,368 assets</b> across 535 batches in <b>60 seconds</b> with <b>zero failures</b> at a measured <b>$0.03 per 10K assets</b>.</li>
-          <li>Removed a <b>10,000-record API ceiling</b> with an Athena-to-S3 enumeration path for <b>5.77M+ records</b> across 225 categories; separately diagnosed and fixed an <b>organization-wide deployment outage</b> caused by a failing canary assertion.</li>
-        </ul>
+        <article>
+          <div class="heading"><h3>Tesla</h3><span class="date">Starting February 2027</span></div>
+          <p class="role">Incoming Backend Infrastructure Engineer</p>
+        </article>
+        <article>
+          <div class="heading"><h3>Amazon FinTech</h3><span class="date">Jun 2026 – Aug 2026</span></div>
+          <p class="role">Software Development Engineer Intern, Arlington, VA</p>
+          <ul>
+            <li>Designed and shipped a Java and TypeScript service that cut asset reclassification from two to three weeks to under five minutes. The workflow closed a gap that could leave assets unassigned and interrupt general ledger postings.</li>
+            <li>Used AWS Step Functions Distributed Map to reclassify 13,368 assets in 535 batches in 60 seconds with no failures. DynamoDB transactions and deterministic idempotency keys kept retries from applying the same change twice.</li>
+            <li>Replaced a paginated API capped at 10,000 results with Athena UNLOAD. The new pipeline writes manifests to S3 and covers 5.77 million records across 225 asset categories.</li>
+            <li>Traced a stalled deployment to a hardcoded count in a canary test. The failed assertion triggered a CodeDeploy alarm that stopped traffic from shifting to the new Lambda version.</li>
+          </ul>
+        </article>
+        <article>
+          <div class="heading"><h3>Georgia Tech School of Physics</h3><span class="date">Jan 2026 – Present</span></div>
+          <p class="role">Web Developer, Atlanta, GA</p>
+          <p>Maintain the <a href="https://physics.gatech.edu/">school’s Drupal site</a> for over 59,000 monthly visitors. I audit page layouts and update HTML and CSS for mobile devices, which account for 70% of visits.</p>
+        </article>
+        <article>
+          <div class="heading"><h3>Georgia Tech Bhamla Lab</h3><span class="date">Aug 2024 – Dec 2025</span></div>
+          <p class="role">Computational Researcher, Atlanta, GA</p>
+          <p>Simulated more than 10,000 trajectories in MATLAB using the Gillespie algorithm to study how groups move. When 20% of the agents interacted in pairs, the mixed population adopted the behavior of the pairwise model.</p>
+          <p>Built Bluetooth-controlled Arduino robots to test the model physically. I estimated position from motor RPM without external tracking and extended the simulations to financial markets using LangGraph agents as traders.</p>
+        </article>
+        <article>
+          <div class="heading"><h3>Georgia Tech School of Civil Engineering</h3><span class="date">Jan 2024 – May 2024</span></div>
+          <p class="role">Computer Vision Researcher, Atlanta, GA</p>
+          <p>Aligned 2,000 3D laser images collected over six years to track how pavement cracks spread. Tuning a high-boost filter raised the average overlap score from 0.69 to 0.95. Stitching adjacent frames improved 401 previously failed alignments.</p>
+        </article>
       </div>
-      <div class="where">Arlington, VA</div>
-    </div>
-
-    <div class="xp reveal">
-      <div class="when">Jan 2026 — Present</div>
+    </section>
+    <section id="edu">
+      <h2>Education</h2>
       <div>
-        <h3 class="role">Web Developer</h3>
-        <div class="org"><a href="https://physics.gatech.edu/" target="_blank" rel="noopener">Georgia Tech School of Physics</a></div>
-        <ul>
-          <li>Maintain the School of Physics digital platform — ensuring continuous Drupal uptime and stability for <b>59K+ monthly visitors</b>.</li>
-          <li>Continuously audit and ship responsive <b>HTML/CSS</b> frontend features, with UX decisions driven by a <b>70% mobile-dominated</b> visitor audience.</li>
-        </ul>
+        <article>
+          <div class="heading"><h3>Georgia Institute of Technology</h3><span class="date">Fall 2028</span></div>
+          <p class="role">Prospective M.S. student in Computer Science</p>
+        </article>
+        <article>
+          <div class="heading"><h3>Georgia Institute of Technology</h3><span class="date">Jun 2023 – Dec 2026</span></div>
+          <p class="role">B.S. in Computer Science, Intelligence &amp; People (HCI)</p>
+          <p><strong>Final GPA</strong> 3.82 / 4.0</p>
+          <p><strong>Coursework</strong> &nbsp;Automata &amp; Complexity, Graduate Computer Vision, Machine Learning, Artificial Intelligence, Algorithm Design &amp; Analysis, Data Structures &amp; Algorithms, Object-Oriented Programming, Computer Organization &amp; Programming, Linear Algebra, Combinatorics, Probability &amp; Statistics, Robotics &amp; Perception</p>
+        </article>
       </div>
-      <div class="where">Atlanta, GA</div>
-    </div>
-
-    <div class="xp reveal">
-      <div class="when">Aug 2024 — Dec 2025</div>
+    </section>
+    <section id="proj">
+      <h2>Engineering projects</h2>
       <div>
-        <h3 class="role">Computational Researcher</h3>
-        <div class="org">Georgia Tech Bhamla Lab</div>
-        <ul>
-          <li>Engineered <b>MATLAB</b> stochastic simulations using <b>Gillespie algorithms</b> — <b>10K+</b> trajectories modeling pairwise &amp; ternary herding control frameworks
-            <ul>
-              <li>Identified <b>15% copy-trader ratio</b> as the optimal control threshold across simulation runs</li>
-            </ul>
-          </li>
-          <li>Built Bluetooth <b>Arduino</b> robots from scratch to physically validate the theoretical systems
-            <ul>
-              <li>Custom spatial calibration method derived position entirely from <b>motor RPMs</b> — no external tracking hardware required</li>
-            </ul>
-          </li>
-          <li>Designed financial market simulations using <b>LangGraph LLM agents</b> &amp; <b>Pandas</b> — applied herding dynamics to trend-followers and copy-traders
-            <ul>
-              <li><b>20% LLM agent ratio</b> sufficient to exploit bull-market trends — agent wealth <b>$1,000 → $1,300</b> vs. physics-only baseline</li>
-            </ul>
-          </li>
-        </ul>
+        <article>
+          <div class="heading"><h3><a href="https://github.com/ryderpongracic1/stormglass">stormglass</a> · Event-time stream processor</h3><span class="date">Aug 2026 – Sep 2026</span></div>
+          <p>I built a C++20 engine that groups events by key and computes aggregates over sliding and tumbling windows. Each worker owns its keys and window state. The slowest active input sets the watermark, so an idle source can pause without holding up every other stream.</p>
+          <p>To check how the engine handles late data, I compared window results and dropped records against a reference implementation across 100 random seeds and four worker counts. I also implemented Chandy–Lamport snapshots over TCP to capture operator state and messages in transit.</p>
+          <p>In 26 crash tests, I killed processes during execution and checkpointing, then compared the recovered output with the reference. No results were missing. Replaying records produced some duplicates, so recovery provides at-least-once delivery.</p>
+          <table>
+            <caption>Keyed window throughput in millions of records per second</caption>
+            <thead><tr><th scope="col">Workers</th><th scope="col">stormglass</th><th scope="col">Flink 2.3.0</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1</th><td>8.211</td><td>1.868</td></tr>
+              <tr><th scope="row">2</th><td>9.364</td><td>3.637</td></tr>
+              <tr><th scope="row">4</th><td>21.097</td><td>6.409</td></tr>
+              <tr><th scope="row">8</th><td>27.499</td><td>7.474</td></tr>
+            </tbody>
+          </table>
+          <p>Both engines processed the same 100 million records on one M1 Max with checkpointing disabled. All 24 measured runs produced 66,843,149 window results with matching checksums. Each figure is the median of three runs and includes startup time. Flink used a fresh JVM for each run. The <a href="https://github.com/ryderpongracic1/stormglass/blob/main/docs/benchmarks.md">benchmark</a> excludes network shuffles and durable storage.</p>
+        </article>
+        <article>
+          <div class="heading"><h3><a href="https://github.com/ryderpongracic1/distrikv">distrikv</a> · Distributed key-value store</h3><span class="date">Apr 2026 – Sep 2026</span></div>
+          <p>I wrote a replicated key-value store in Go. A consistent hash ring assigns each key to a primary and its replicas. The primary acknowledges a write after every replica confirms it. Raft tracks node health, leaving each primary free to commit writes to its own log.</p>
+          <p>A client can receive an error after some replicas have already stored a write. I persisted per-key sequence numbers so delayed updates cannot overwrite newer values. In one recovery test, repair reconciled about 104,000 failed requests that had changed state by sending just 373 updates for the affected keys.</p>
+          <p>I used Porcupine to check request histories for linearizability while a test harness killed nodes and forced elections. Testing and review uncovered 14 defects, including a compaction bug that discarded acknowledged writes. Each fix has a regression test.</p>
+          <p>The LSM storage engine uses leveled compaction, Bloom filters and a 32-shard block cache. On three Docker nodes with 256-byte values, the store sustained 6,017 reads/s at 1.7 ms p99 and 1,200 replicated writes/s at 4.6 ms p99. The load generator measured latency from each scheduled arrival to include queueing time.</p>
+          <p>At roughly the same read rate, etcd 3.7.1 reached 0.79 ms p99. The runs used different key distributions and worker counts, and etcd performed a quorum read while distrikv read from the primary. In the distrikv run, 46% of reads needed an extra gRPC hop to reach that primary.</p>
+        </article>
+        <article>
+          <div class="heading"><h3><a href="https://github.com/ryderpongracic1/vexq">vexq</a> · Vectorized SQL engine</h3><span class="date">May 2026 – Aug 2026</span></div>
+          <p>I built a SQL parser, optimizer and parallel execution engine in Go. The engine processes 1,024 rows at a time. The optimizer pushes filters down to the scan, where per-column bounds let the reader skip entire groups of rows before reading them from disk.</p>
+          <p>Profiling showed that garbage collection took 26–50% of parallel query time. A flat hash table and reusable worker buffers cut allocations during the join build from 1.2 million to 1,500 per operation. Garbage collection then took at most 19% of runtime.</p>
+          <p>On a 14-core ARM machine, TPC-H Q1 ran in 22 ms over six million rows, an 8.6× speedup over serial execution. DuckDB took 19 ms on the same machine. The gap widened on joins, where vexq took 2.2 times as long on Q3 and 2.9 times as long on Q12.</p>
+          <p>I checked 72 queries against a row-by-row evaluator across four execution paths and compared all four benchmark queries with SQLite. An isolated AVX2 filter ran 3.3 times faster, but profiling put the potential gain for the whole query at about 3%, so I left it out.</p>
+        </article>
+        <article>
+          <div class="heading"><h3><a href="https://github.com/ryderpongracic1/wildfire-simulator">Wildfire spread simulator</a></h3><span class="date">Jan 2026 – Aug 2026</span></div>
+          <p>Across nine configurations, the original simulator burned the same square regardless of wind, slope or moisture. I replaced the propagation algorithm with a C++ model that computes when fire reaches each cell using the directional Rothermel rate of spread.</p>
+          <p>I added 15 physics tests and 44 API tests covering effects such as wind direction, moisture and firebreaks. Removing copies from the OpenMP update loop cut the benchmark from 1.27 seconds to 0.20 seconds. The map uses GDAL and PostGIS to align raster data with Leaflet coordinates.</p>
+        </article>
+        <article>
+          <div class="heading"><h3><a href="https://github.com/ryderpongracic1/wikipedia-analysis">Wikipedia citation network</a></h3><span class="date">Sep 2025</span></div>
+          <p>I streamed over 500 GB of Wikipedia XML into Neo4j to analyze seven million articles and 1.2 billion links. Incremental parsing reduced peak memory from 747 MB to 179 MB. Cypher merge operations let the importer restart without duplicating data.</p>
+          <p>A Flask API exposes PageRank scores, Louvain communities and shortest paths between articles. Four integration tests run the graph algorithms against a live Neo4j container alongside 108 unit tests.</p>
+        </article>
+        <article>
+          <div class="heading"><h3><a href="https://github.com/ryderpongracic1/CodeScribe">CodeScribe</a></h3><span class="date">Aug 2025</span></div>
+          <p>This <a href="https://devpost.com/software/team-yugoslavia">hackathon project</a> generates Python docstrings and READMEs from a GitHub repository or ZIP archive. I used Python’s syntax tree and NetworkX to order modules by dependency so each module’s documentation can use the descriptions of its imports.</p>
+          <p>The FastAPI service streams progress to the browser and returns a branch or an updated archive. After the hackathon, I corrected the dependency ordering, switched to LibCST to preserve comments and formatting, and added 38 tests.</p>
+        </article>
       </div>
-      <div class="where">Atlanta, GA</div>
-    </div>
-
-    <div class="xp reveal">
-      <div class="when">Jan 2024 — May 2024</div>
-      <div>
-        <h3 class="role">Computer Vision Researcher</h3>
-        <div class="org">Georgia Tech School of Civil Engineering</div>
-        <ul>
-          <li><b>2,000-image 6-year</b> temporal dataset of 3D laser range images — tracking street crack propagation where standard registration metrics frequently fail
-            <ul>
-              <li>Engineered a custom <b>High-Boost filter mask</b>; swept α/β parameters — avg max IoS/IoP <b>0.69 → 0.95</b>, failed registrations <b>12 → 1</b></li>
-            </ul>
-          </li>
-          <li>Architected Square &amp; Vertical <b>image interpolation techniques</b> to salvage <b>401 failed homographies</b>
-            <ul>
-              <li>IoP (precision) <b>0.11–0.23 → 0.26–0.47</b>; IoS (recall) <b>near-zero → 0.09–0.31</b></li>
-            </ul>
-          </li>
-        </ul>
-      </div>
-      <div class="where">Atlanta, GA</div>
-    </div>
-  </section>
-
-  <!-- ─── § 02  Education ────────────────────────────────────────── -->
-  <section class="sec" id="edu">
-    <div class="sec-head">
-      <span class="num">§ 02</span>
-      <span class="title">Education</span>
-      <span class="right">Georgia Tech</span>
-    </div>
-
-    <div class="xp reveal">
-      <div class="when">Jan 2027 — May 2028</div>
-      <div>
-        <h3 class="role">Master of Science in Computer Science</h3>
-        <div class="org">Georgia Institute of Technology</div>
-        <ul>
-          <li>Specialization: <b>Artificial Intelligence</b></li>
-        </ul>
-      </div>
-      <div class="where">Atlanta, GA</div>
-    </div>
-
-    <div class="xp reveal">
-      <div class="when">Jun 2023 — Dec 2026</div>
-      <div>
-        <h3 class="role">Bachelor of Science in Computer Science <span class="gpa">3.85 / 4.0</span></h3>
-        <div class="org">Georgia Institute of Technology</div>
-        <ul>
-          <li>Concentrations: <b>Intelligence</b> &amp; <b>People</b> (HCI)</li>
-          <li>Coursework: Machine Learning, Artificial Intelligence, Algorithm Design &amp; Analysis, Data Structures &amp; Algorithms, OOP, Computer Organization &amp; Programming, Linear Algebra, Combinatorics, Probability &amp; Statistics, Robotics &amp; Perception</li>
-        </ul>
-      </div>
-      <div class="where">Atlanta, GA</div>
-    </div>
-  </section>
-
-  <!-- ─── § 03  Projects ─────────────────────────────────────────── -->
-  <section class="sec" id="proj">
-    <div class="sec-head">
-      <span class="num">§ 03</span>
-      <span class="title">Selected engineering work</span>
-      <span class="right">Reliability · data · performance</span>
-    </div>
-
-    <div class="proj-grid">
-
-      <!-- distrikv — featured -->
-      <article class="proj reveal">
-        <div class="pkn">
-          <span>Flagship · Apr 2026 — Ongoing</span>
-          <span>Go · gRPC · LSM-Tree · Raft · Docker</span>
-        </div>
-        <h3><a href="https://github.com/ryderpongracic1/distrikv" target="_blank" rel="noopener">distrikv — Distributed Key-Value Store ↗</a></h3>
-        <div class="stack">A replicated Go key-value store for studying consistency, ambiguous failures, and recovery under fault injection.</div>
-        <ul class="project-summary">
-          <li><b>The hard part</b> — a write can be applied and still report failure.</li>
-          <li><b>Measured</b> — 6,017 reads/s at p99 1.7 ms, benchmarked against etcd 3.7.1 with confounds disclosed.</li>
-        </ul>
-        <a class="case-link" href="https://github.com/ryderpongracic1/distrikv" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
-        <ul>
-          <li><b>The ceiling — vs etcd 3.7.1</b>, the store Kubernetes keeps its cluster state in. A separate harness replays the same key format, value bytes, and open-loop Poisson arrivals against its own 3-member etcd cluster
-            <ul>
-              <li><b>The honest headline is the row I lose.</b> At matched ~6,000 reads/s, etcd's p99 is <b>0.79 ms against distrikv's 1.7 ms</b> — roughly <b>2× faster at the tail</b> while also paying a linearizable quorum round-trip I don't<span class="stat">etcd reads 2× faster</span></li>
-              <li>Why: a distrikv read answers from the key's ring-primary with no coordination, so it does strictly less work and buys a <em>strictly weaker</em> guarantee. The gap is consistent with the HTTP hop plus the internal gRPC forward that a non-primary node pays — measured at <b>46% of requests</b> (167,334 forwards over 361,026 reads)</li>
-              <li>Writes look lopsided the other way (p99 <b>4.6 ms vs 73.7 ms</b>) and I don't claim them: a durability confound means etcd's fsyncs may be absorbed by a VM page cache, and <b>both write rows achieved their offered load</b>, so neither is a ceiling at all</li>
-              <li>Two parameter mismatches are disclosed in place rather than quietly corrected — etcd ran uniform keys at 256 workers, distrikv Zipfian α=1.1 at 128 — because the run is published as it happened</li>
-              <li>The design difference is the point, not a winner: etcd serialises every key through one Raft log; distrikv gives each key's ring-primary its own WAL and fsync stream, so different parts of the key space commit in parallel</li>
-            </ul>
-          </li>
-          <li><b>Throughput ceiling</b> — 3-node Docker cluster, open-loop Poisson load, 128 workers, 256B values
-            <ul>
-              <li>reads <b>6,017/s @ p99 1.7ms</b> · writes <b>1,200/s @ p99 4.6ms</b> · mixed <b>3,000/s @ p99 2.5ms</b> — zero errors, no saturation<span class="stat">6K reads/s</span></li>
-              <li>Open-loop generator is coordinated-omission-aware: arrivals are Poisson and latency is measured from each request's <em>scheduled</em> time, so queue wait counts instead of hiding under slowed workers</li>
-              <li>Every published figure is measured from <em>inside</em> the cluster's Docker network — a host port forward adds a proxy hop and caps connections at the ephemeral port range, which measures the plumbing rather than the store</li>
-            </ul>
-          </li>
-          <li><b>Consistent hash ring</b> — owns key placement <em>and</em> replica set selection
-            <ul>
-              <li>Virtual positions per physical node on a uint32 ring; <code>GetN(key, R)</code> returns R <em>distinct</em> physical hosts</li>
-              <li>Raft's log replication is real (§5.3 log matching, crash-persistent, apply-on-commit) but deliberately narrow: it carries only node-health transitions, committed through its own log — so there are <b>no dedicated liveness probes</b>, and the ring, not the consensus log, moves data</li>
-              <li>Fixed an election-storm defect measured at <b>~1.7 terms/sec</b> — now one election at startup and stable terms thereafter</li>
-            </ul>
-          </li>
-          <li><b>LSM-Tree storage engine</b> — leveled compaction (L0 → L1)
-            <ul>
-              <li><b>Write-stall backpressure</b> bounds L0 growth so write floods can't starve reads</li>
-              <li><b>Bloom filters</b> skip SSTables on point reads at a measured <b>0.01% false-positive rate</b></li>
-              <li>Hardened WAL — CRC32 framing, fsync per append, allocations cut <b>5 → 2 per append</b></li>
-              <li><b>32-shard LRU block cache</b> — Zipfian (α=1.1) vs uniform on a 500K-key flushed store: <b>97.2% vs 70.9%</b> hit rate, same cluster, one flag changed<span class="stat">97.2% zipfian hit rate</span></li>
-              <li><b>Repeated on different silicon</b> to separate engine properties from one laptop's artifacts: on an M1 the same three patterns landed at <b>97.53% / 71.41% / 70.98%</b> — every rate within <b>0.6 points</b> of the M4 Pro run, same order, same 26-point Zipf-vs-uniform gap<span class="stat">ratios port across hosts</span></li>
-              <li>p50 stayed flat at 0.73–0.76 ms across all three patterns <em>while the hit rate swung 26 points</em> — confirming the read path is dominated by the network hop, not by cache hits. Absolute latency moved with the hardware; the insensitivity did not</li>
-              <li>That run's provenance is stated rather than implied: the raw JSON and cluster logs were not archived into the repo, so it is labelled a reported summary and does not satisfy the runbook's archival requirement</li>
-            </ul>
-          </li>
-          <li><b>Per-key sequence numbering</b> — apply-if-newer replication on WAL-persisted sequence numbers
-            <ul>
-              <li>Makes replica arrival-order inversions <b>impossible by construction</b> rather than unlikely</li>
-              <li>Epoch-guarded so a restarted node can't regress its counter and resurrect stale writes</li>
-            </ul>
-          </li>
-          <li><b>Correctness under fault injection</b> — Porcupine linearizability checker + a Jepsen-style chaos runner with kill-restart and stop-restart nemeses
-            <ul>
-              <li><b>14 defects</b> found, fixed, and pinned as regression tests — the last two the same failure shape caught twice<span class="stat">14 defects pinned</span></li>
-              <li>Anti-entropy repair converged <b>~104,000</b> refused-but-applied writes using only <b>373</b> shipped catch-up entries — <b>~280× key-level dedup</b> — in 1–5s<span class="stat">280× dedup</span></li>
-              <li>Final gate: <b>4/4 consecutive chaos runs plus control all PASS</b> with linearizable histories</li>
-            </ul>
-          </li>
-        </ul>
-      </article>
-
-      <!-- stormglass -->
-      <article class="proj reveal">
-        <div class="pkn"><span>Flagship · Aug 2026 — Sep 2026</span><span>C++20 · Event-time · Flink 2.3</span></div>
-        <h3><a href="https://github.com/ryderpongracic1/stormglass" target="_blank" rel="noopener">stormglass — Event-Time Stream Processor ↗</a></h3>
-        <div class="stack">A C++20 event-time stream processor with keyed parallelism, windowing, and crash-recoverable state — benchmarked against Apache Flink.</div>
-        <ul class="project-summary">
-          <li><b>The hard part</b> — correct event-time results through late data, fan-in, and mid-checkpoint crashes.</li>
-          <li><b>Measured</b> — 9.07M rec/s at one worker, 30.02M at four — 4.62× and 4.55× Apache Flink 2.3.0.</li>
-        </ul>
-        <a class="case-link" href="https://github.com/ryderpongracic1/stormglass" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
-        <ul>
-          <li><b>Matched comparison vs Apache Flink 2.3.0</b> — same 100M-record binary fixture, same keyed 1s tumbling sum/count, checkpointing disabled on both sides, one warm-up plus three measured jobs at each parallelism, on a 10-core M1 Max under OpenJDK 17
-            <ul>
-              <li><b>N=1: 9.07M vs 1.96M rec/s — 4.62×</b> · N=2: 14.03M vs 3.62M — 3.87× · <b>N=4: 30.02M vs 6.59M — 4.55×</b> · N=8: 28.23M vs 6.98M — 4.04×<span class="stat">4.62× flink @ n=1</span></li>
-              <li>The comparison is only credible if both engines computed the same thing, so the harness checks that: all <b>24 measured jobs</b> consumed 100,000,000 records, emitted <b>66,843,149</b> window results with zero late drops, and produced byte-identical XOR <em>and</em> wrapping-sum digests — a differing count, drop total, or digest fails the run<span class="stat">identical checksums</span></li>
-              <li>Getting the semantics to line up was the real work: stormglass's watermark frontier is exclusive and Flink's is inclusive-millisecond, so the adapter converts rather than letting a boundary discrepancy quietly show up as a throughput win</li>
-              <li><b>Scaling: 3.31× from N=1 to N=4</b>, then N=8 falls ~6% below N=4 — so the defensible claim is "scales through four workers and plateaus by eight," not linear scaling<span class="stat">30.02M rec/s</span></li>
-              <li><b>What this is not</b> — a single-host comparison of the keyed window path. It does not measure distributed network shuffle, durable sources or sinks, checkpointing, rescaling, or production operations, and it is not a general claim that stormglass outperforms Flink</li>
-            </ul>
-          </li>
-          <li><b>The correctness property</b> — an <em>unmodified</em> oracle, fed the same deterministic input, computes exactly the engine's drop/fire decisions
-            <ul>
-              <li>Cross-N matrix: <b>100 seeds × 10K records × N in {1, 2, 4, 8}</b>, tumbling and sliding, heavy-tailed disorder — every N matches both the oracle <em>and</em> the single-worker run on result set and drop count, so <b>parallelism is invisible to the semantics</b><span class="stat">0 mismatches</span></li>
-              <li>Engine/oracle drops agree exactly on each workload — 36,429 tumbling, 38,925 sliding, 36,316 on K=3 multi-source at N=4 — rather than agreeing on totals while diverging per record</li>
-              <li>Suite is <b>153 GoogleTest cases</b>, run under ASan/UBSan <em>and</em> ThreadSanitizer on both Linux x86-64 and macOS arm64 in CI<span class="stat">153 tests</span></li>
-            </ul>
-          </li>
-          <li><b>Multi-source fan-in</b> — K independent sources merged ahead of an unchanged pipeline
-            <ul>
-              <li>Watermark is the running <b>MIN across active channels</b>, emitted only on strict advance so it can never regress; a resumed idle source re-pins the MIN and its records fall through the <em>existing</em> lateness policy — no special case</li>
-              <li>Idleness is a <b>deterministic empty-pull timeout</b>, never wall-clock — the whole reason the oracle can replay the merged trajectory at all</li>
-              <li>Blocking barrier alignment across channels: the Nth merged barrier lands at exactly N·Σ(intervals), which is a direct check that no record leaked past a channel's barrier and none went missing. It is <em>in-process</em> alignment inspired by distributed snapshotting — not a networked Chandy–Lamport implementation that captures arbitrary in-flight messages, and the docs say so</li>
-              <li>Idle and exhausted channels are excluded from the alignment set — without that, an active channel blocks forever on a quiet source (proven as a liveness test, not assumed)</li>
-            </ul>
-          </li>
-          <li><b>Keyed parallelism, shared-nothing</b> — records hash-routed by <code>FNV-1a(key) % N</code> so each worker owns a disjoint key set, its own window state, watermark tracker, and sink
-            <ul>
-              <li>The router moves <b>one batch per worker queue</b> instead of locking and notifying per record; watermarks, barriers, and end-of-stream sentinels travel in-band and stay FIFO-ordered within each worker</li>
-              <li>Restore selects the newest offset for which <em>every</em> partition has a CRC-valid snapshot — a partial or corrupt partition set is a <b>torn</b> global checkpoint and is never restored from</li>
-              <li>Checkpoint write <b>0.383 ms mean</b> (1,000 panes, including file fsync, rename, and directory fsync); N=4 state load <b>5.70 ms median</b> — reported separately from the toy generator's O(offset) 72.8 ms replay, so harness cost never masks the real one<span class="stat">0.383 ms ckpt write</span></li>
-              <li>Watermark cost tracks windows reaching an end boundary, not retained state: throughput holds at <b>9.44–9.55M rec/s with 20,000 live panes</b></li>
-            </ul>
-          </li>
-          <li><b>Crash recovery, and the guarantee it actually earns</b> — fork + real <code>SIGKILL</code>, then compare the union of pre-crash and post-restore output against the oracle
-            <ul>
-              <li><b>26 confirmed scenarios</b> — 7 between checkpoints, 7 during checkpoint writes, 7 with torn partition sets, 5 landed <em>mid-barrier-alignment</em> — with <b>zero missing results</b> in every one<span class="stat">26/26 zero missing</span></li>
-              <li>The harness also observed <b>771 replay duplicates</b>, so the claim is tested <b>at-least-once</b>, not exactly-once. The five mid-alignment kills had zero duplicates only because nothing had been emitted yet — that shows recovery from a partial cut, not a general property, and it is written down that way</li>
-              <li>End-to-end exactly-once needs a transactional sink and input deduplication that this source/sink architecture doesn't have; a key-only upsert isn't sufficient, because an older replay can overwrite a newer late-window revision</li>
-            </ul>
-          </li>
-          <li><b>A hardening audit that found real defects, not cosmetic ones</b>
-            <ul>
-              <li><b>Pending re-fire set was missing from the checkpoint</b> — a fired window accepts a late record, checkpoints, then dies, and restore loads the updated sum but never emits it. Fixed by checkpoint format v3; v1/v2 snapshots <em>cannot</em> be retroactively repaired, so they aren't described as if they were</li>
-              <li>An exhausted source stayed in the watermark minimum and pinned progress; exceptions escaping router/worker entry points reached <code>std::terminate</code> and left a blocked router with no shutdown protocol; independent per-partition retention could prune the last common recovery cut; sink and directory-fsync failures were reported as success</li>
-              <li>A CRC-valid but malformed snapshot could reserve an enormous allocation before bounds checking — pane and window counts are now bounded by available bytes first</li>
-              <li>The sanitizer flag could silently no-op, so a "sanitizer" build proved nothing; a failed runtime probe now fails configuration outright</li>
-            </ul>
-          </li>
-          <li><b>Measured honestly, including what got retracted</b>
-            <ul>
-              <li>An earlier <b>44–56% batching hand-off improvement</b> appears in the project's own history; the audit did not reproduce that before/after experiment, so it is <b>withdrawn from the claims</b> rather than left standing because it was flattering</li>
-              <li>Likewise an early 1.8M rec/s figure measured under contention — retracted, not quietly dropped</li>
-              <li>Native microbenchmarks and the Flink workload drive different output rates and source paths, so their absolute numbers are published separately instead of being merged into one headline throughput number</li>
-              <li><code>std::uniform_int_distribution</code> is implementation-defined, so libstdc++ and libc++ generate different streams and different absolute drop counts. The invariant isn't the count, it's <b>engine == oracle on each platform independently</b> — verified on both</li>
-            </ul>
-          </li>
-        </ul>
-      </article>
-
-      <!-- vexq -->
-      <article class="proj reveal">
-        <div class="pkn"><span>Flagship · May 2026 — Aug 2026</span><span>Go · C++/AVX2 · SQL</span></div>
-        <h3><a href="https://github.com/ryderpongracic1/vexq" target="_blank" rel="noopener">vexq — Vectorized SQL Query Engine ↗</a></h3>
-        <div class="stack">A Go analytical query engine spanning columnar storage, SQL planning, and vectorized parallel execution.</div>
-        <ul class="project-summary">
-          <li><b>The hard part</b> — finding what actually caps parallel queries instead of guessing.</li>
-          <li><b>Measured</b> — Q1 at 8.6× on 14 cores, 22 ms against DuckDB's 19 ms.</li>
-        </ul>
-        <a class="case-link" href="https://github.com/ryderpongracic1/vexq" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
-        <ul>
-          <li><b>The ceiling — vs DuckDB</b> on TPC-H SF1 (6M lineitem rows), decomposed into per-core efficiency and end-to-end throughput
-            <ul>
-              <li>Q1 all cores: <b>22 ms vs 19 ms</b> steady-state — within <b>1.2×</b> — and it <em>matches</em> DuckDB's 24 ms cold-start outright<span class="stat">within 1.2× of duckdb</span></li>
-              <li>Single-threaded Q1 <b>193 ms vs 159 ms</b>, also 1.2× per-core; the gap widens on the join-heavy queries — Q3 2.2×, Q12 2.9×</li>
-              <li><b>The caveat:</b> DuckDB runs ARM64 here, without its strongest AVX-512 paths — same-machine and fair, but not a claim of parity</li>
-            </ul>
-          </li>
-          <li><b>The floor — vs SQLite</b>, <b>3.0–18.4×</b> across all four benchmarked queries<span class="stat">3.0–18.4× sqlite</span>
-            <ul>
-              <li>Q3 (3-table join) <b>18.4×</b> · Q1 <b>11.4×</b> · Q6 <b>5.7×</b> · Q12 <b>3.0×</b> — a sanity floor, not a headline: beating a row-store on OLAP scans is the expected result</li>
-            </ul>
-          </li>
-          <li><b>The <code>.vxq</code> columnar format</b> — written from the byte layout up
-            <ul>
-              <li>Per-row-group <b>zone maps</b> skip entire row groups before any block I/O, driven by pushed-down predicates</li>
-              <li>Strings <b>dictionary-encoded</b> so equality collapses to integer comparison in the filter hot loop — and to integer-keyed aggregation in GROUP BY</li>
-              <li><b>CRC32</b> block integrity, append-only manifest, atomic temp+rename writes — the same durability spine as distrikv — plus an <b>fsck</b> that validates CRCs, footer, and zone maps</li>
-            </ul>
-          </li>
-          <li><b>Vectorized Volcano execution</b> — 1,024-row batches sized to saturate L1 and amortize operator dispatch
-            <ul>
-              <li><b>Selection-vector</b> filters with no allocation on the hot path; Project lazily materializes <em>through</em> the selection vector</li>
-              <li><b>Pratt-precedence</b> parser → logical plan → rule-based optimizer → physical plan, with predicate pushdown and column pruning that reaches <b>through joins</b>, not just scans</li>
-              <li><b>Morsel-driven</b> work-stealing scheduler; radix-partitioned parallel join build feeding a morsel-parallel probe and partial-aggregate merge</li>
-            </ul>
-          </li>
-          <li><b>Parallel scaling: the GC was the bottleneck, and I proved it before touching anything</b>
-            <ul>
-              <li>A <b>GOGC ablation</b> isolated Go's garbage collector at <b>26–50% of parallel wall time</b> — diagnosis first, not a guess</li>
-              <li>Allocation campaign — flat open-addressed join table, per-worker pipeline reuse, scratch-buffer pooling — cut join-build allocations <b>1.2M → 1.5K per op</b><span class="stat">1.2M → 1.5K allocs</span></li>
-              <li>GC's share fell to <b>0–19%</b>, lifting Q1 to <b>8.6× on 14 cores</b> — about <b>86% of the realistic 10-P-core ceiling</b><span class="stat">8.6× on 14 cores</span></li>
-              <li>Stated like-for-like (GOGC off on both sides) that's <b>4.4–8.8×</b> across the four queries — the flattering number and the strict one, both published</li>
-            </ul>
-          </li>
-          <li><b>Correctness</b> — a <b>72-query golden oracle</b> against a naive row-at-a-time reference evaluator<span class="stat">72/72 × 4 paths</span>
-            <ul>
-              <li>Run across <b>four execution paths</b> — serial, parallel, optimizer-off, stacked-filter — all under <code>-race</code> in CI, <b>72/72 on every path</b></li>
-              <li>All four TPC-H results verified identical to SQLite in-harness (Q6's SUM to 1e-9 relative tolerance); canonical Q6 matches DuckDB exactly</li>
-            </ul>
-          </li>
-          <li><b>Optimizations measured and then declined</b> — the part that usually goes unpublished
-            <ul>
-              <li>In-engine SIMD profiled at a <b>~1.03×</b> end-to-end ceiling and probe-stream partitioning at <b>~1.005×</b>: both cut, because serial wall time is dominated by <b>pread syscalls and page management, not compute</b></li>
-              <li>An isolated C++/AVX2 kernel study put the raw <b>SIMD filter ceiling at 3.3×</b> — real in a microbenchmark, and still not worth shipping end-to-end<span class="stat">3.3× simd ceiling</span></li>
-              <li>So the honest remaining wins are I/O-side — late materialization and adaptive compression — and both are still open</li>
-            </ul>
-          </li>
-        </ul>
-      </article>
-
-      <!-- Wildfire -->
-      <article class="proj reveal">
-        <div class="pkn"><span>Jan 2026 · hardened Aug 2026</span><span>C++17 · OpenMP · GDAL · PostGIS · Docker · Leaflet</span></div>
-        <h3><a href="https://github.com/ryderpongracic1/wildfire-simulator" target="_blank" rel="noopener">Wildfire Spread Simulator ↗</a></h3>
-        <div class="stack">Geospatial fire propagation in C++ — and a lesson in proving a model actually responds to its inputs.</div>
-        <ul class="project-summary">
-          <li><b>The hard part</b> — the model produced the same burn shape regardless of wind, slope, or moisture.</li>
-          <li><b>Measured</b> — 15 physics and 44 API tests pin shape response; 1.27 s → 0.20 s.</li>
-        </ul>
-        <a class="case-link" href="https://github.com/ryderpongracic1/wildfire-simulator" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
-        <ul>
-          <li><b>Deterministic time-of-arrival propagation</b> driven by directional <b>Rothermel</b> rate-of-spread
-            <ul>
-              <li>Wind elongation, slope asymmetry, moisture damping and extinction, and firebreaks all <em>measurably</em> change the burn</li>
-              <li>This replaced a model that burned an identical square regardless of input — proved with a <b>9-configuration diagnostic</b> before rewriting anything<span class="stat">9-config diagnostic</span></li>
-            </ul>
-          </li>
-          <li><b>Regression suite from zero</b> — <b>15-case C++ physics</b> suite under CTest plus <b>44 API tests</b>
-            <ul>
-              <li>Every shape-response test provably <em>fails</em> against the old model — that's the revert-check<span class="stat">15 c++ · 44 api</span></li>
-            </ul>
-          </li>
-          <li><b>Rebuilt the parallel step copy-free</b> — benchmark <b>1.27s → 0.20s</b>
-            <ul>
-              <li>The original's OpenMP was a measured <b>2× slowdown</b>, not a speedup<span class="stat">1.27s → 0.20s</span></li>
-            </ul>
-          </li>
-          <li><b>Infrastructure hardening</b>
-            <ul>
-              <li>Multi-stage <b>Docker</b> build compiles the simulator binary into the API image — removed a docker-engine-in-container escape hatch</li>
-              <li>Bounded execution pool and path-containment validation on user-supplied raster paths</li>
-              <li><b>CRS-aware Leaflet</b> rendering over a <b>PostGIS</b> pipeline — fires now draw where the data says they happened</li>
-            </ul>
-          </li>
-        </ul>
-      </article>
-
-      <!-- CodeScribe AI -->
-      <article class="proj reveal">
-        <div class="pkn"><span>Aug 2025</span><span>Python · FastAPI · Gemini · Groq · NetworkX</span></div>
-        <h3>
-          <a href="https://github.com/ryderpongracic1/CodeScribe" target="_blank" rel="noopener">CodeScribe AI ↗</a>
-          <a href="https://devpost.com/software/team-yugoslavia" target="_blank" rel="noopener" class="aux">devpost ↗</a>
-        </h3>
-        <div class="stack">Best AI Hack winner · AI repository &amp; code documentation tool.</div>
-        <ul class="project-summary">
-          <li><b>The hard part</b> — document a whole repo without destroying source structure or trusting one provider.</li>
-          <li><b>Outcome</b> — won Best AI Hack; hardened from zero to 38 tests afterward.</li>
-        </ul>
-        <a class="case-link" href="https://github.com/ryderpongracic1/CodeScribe" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
-        <ul>
-          <li>FastAPI backend + <b>multi-LLM</b> (Groq/Llama-3 + Google Gemini) with intelligent failover — cycles through multiple API keys per provider on rate-limit
-            <ul>
-              <li>Dual input: <b>GitHub OAuth2</b> repo fetch or ZIP upload; exclusions via regex or interactive file-tree selector</li>
-              <li>Pushes documented branch to origin with a direct PR link; ZIP path delivers a modified archive download</li>
-            </ul>
-          </li>
-          <li>Four-phase pipeline: scan → AST analysis → <b>reST docstring</b> generation → README synthesis
-            <ul>
-              <li>Python <b>ast</b> module + <b>NetworkX</b> topological sort — base modules documented first; docstrings surgically inserted back into source files via AST rewrite</li>
-              <li>Bottom-up README synthesis from leaf directory to project root</li>
-              <li>Real-time <b>SSE</b> progress streaming to the frontend</li>
-            </ul>
-          </li>
-          <li><b>Hardened post-hack</b> — dependency-graph inversion fix, source-preserving docstring insertion via <b>libcst</b> (replacing lossy <code>ast.unparse</code>), zip-slip and OAuth token handling fixes, and tests <b>0 → 38</b><span class="stat">0 → 38 tests</span></li>
-        </ul>
-      </article>
-
-      <!-- Wikipedia -->
-      <article class="proj reveal">
-        <div class="pkn"><span>Sep 2025</span><span>Python · Neo4j · Cypher · GDS · GitHub Actions</span></div>
-        <h3><a href="https://github.com/ryderpongracic1/wikipedia-analysis" target="_blank" rel="noopener">Wikipedia Citation Network ↗</a></h3>
-        <div class="stack">7M articles · 1.2B links · in a graph DB.</div>
-        <ul class="project-summary">
-          <li><b>The hard part</b> — analyze a 500GB+ dataset without holding it in memory or losing progress.</li>
-          <li><b>Measured</b> — 7M+ articles, 1.2B+ links; peak ingest memory 747 MB → 179 MB.</li>
-        </ul>
-        <a class="case-link" href="https://github.com/ryderpongracic1/wikipedia-analysis" target="_blank" rel="noopener">Full case study on GitHub ↗</a>
-        <ul>
-          <li>Streaming <b>lxml iterparse</b> ingest of <b>500GB+</b> Wikipedia XML dumps
-            <ul>
-              <li><b>7M+ articles</b> and <b>1.2B+ links</b> via MERGE-idempotent Cypher into Neo4j — safely restartable</li>
-              <li>Reworked the ingest to hold constant memory: peak <b>747 MB → 179 MB</b><span class="stat">747 → 179 MB</span></li>
-            </ul>
-          </li>
-          <li>Graph algorithms at scale via <b>Neo4j GDS</b>
-            <ul>
-              <li>PageRank — structural influence scoring</li>
-              <li>Louvain — community detection and clustering</li>
-              <li>Dijkstra / BFS — shortest knowledge paths between subjects</li>
-              <li>Exposed through a <b>Flask REST API</b> with pagination and request validation</li>
-            </ul>
-          </li>
-          <li><b>108 unit + 4 integration tests</b> in pytest<span class="stat">zero skips</span>
-            <ul>
-              <li>The GDS tests run against a <b>live Neo4j + GDS container</b> — zero skips, so the graph algorithms are exercised for real rather than mocked</li>
-              <li><b>GitHub Actions CI</b> across Python 3.9–3.11 with a Neo4j service container</li>
-            </ul>
-          </li>
-        </ul>
-      </article>
-
-    </div>
-  </section>
-
-  <!-- ─── § 04  Archive ─────────────────────────────────────────── -->
-  <section class="sec" id="archive">
-    <div class="sec-head">
-      <span class="num">§ 04</span>
-      <span class="title">Additional work</span>
-      <span class="right">Product · experiments</span>
-    </div>
-
-    <div class="proj-grid">
-
-      <article class="proj reveal">
-        <div class="pkn"><span>volunteer</span><span>Ionic · React · Capacitor · Firebase</span></div>
-        <h3><a href="https://pftng.org/" target="_blank" rel="noopener">Praying for the Next Generation ↗</a></h3>
-        <div class="stack">Volunteer developer — Christian non-profit mobile platform.</div>
-        <ul>
-          <li>Collaborated with a team of volunteers building a community mobile app for a Christian non-profit — contributed to core app components and owned the entire backend
-            <ul>
-              <li>Designed intuitive, accessible UI pages tailored to the organization's target demographic</li>
-            </ul>
-          </li>
-          <li><b>Firebase</b> backend — secure <b>OAuth authentication</b> &amp; scalable <b>NoSQL database</b> foundation
-            <ul>
-              <li>Built on Ionic + React + Capacitor for cross-platform mobile deployment</li>
-            </ul>
-          </li>
-        </ul>
-      </article>
-
-      <article class="proj reveal">
-        <div class="pkn"><span>aiatl hackathon</span><span>Unity · C# · VR · React Native Expo</span></div>
-        <h3><a href="https://github.com/ssantra616/TORI" target="_blank" rel="noopener">TORI — VR Tour Guide @ AIATL ↗</a></h3>
-        <div class="stack">A VR architectural retrospective — and a foundational lesson.</div>
-        <ul>
-          <li>Built a functional <b>Unity / C#</b> VR projection of an architectural tour guide within hackathon time constraints, integrating intelligent navigation behaviors and object state management.</li>
-          <li>Discovered late that the team's React Native Web frontend couldn't natively support Unity VR integration — cemented a core principle: <b>verify full-stack compatibility before committing to isolated tech stacks</b>.</li>
-        </ul>
-      </article>
-
-      <article class="proj reveal">
-        <div class="pkn"><span>hackalytics 2026</span><span>FastAPI · SQLAlchemy · React · TypeScript · Docker</span></div>
-        <h3><a href="https://github.com/andomo3/hackalytics2026" target="_blank" rel="noopener">SafeTransit ↗</a></h3>
-        <div class="stack">Predictive crowd safety analytics for live events.</div>
-        <ul>
-          <li>Full-stack hackathon project modeling crowd safety conditions at Seattle Lumen Field — FastAPI + SQLAlchemy backend with a <b>React/Vite/TypeScript</b> frontend, fully orchestrated via <b>Docker Compose</b>.</li>
-          <li>Predictive models for real-time crowd density and safety thresholds, served through a REST API to a Figma-derived dashboard UI.</li>
-        </ul>
-      </article>
-
-      <article class="proj reveal">
-        <div class="pkn"><span>side · 2025</span><span>Cloudflare Workers · LLM APIs</span></div>
-        <h3><a href="https://github.com/ryderpongracic1/cf_ai_chatbot" target="_blank" rel="noopener">Edge-Optimized AI Chatbot ↗</a></h3>
-        <div class="stack">Low-latency conversational AI at the edge.</div>
-        <ul>
-          <li>Built to sharpen edge-deployment skills during internship recruiting — a conversational agent on <b>Cloudflare Workers</b> integrating external LLM APIs for globally distributed, low-latency responses</li>
-          <li>Serverless architecture with zero cold-start overhead; demonstrates Workers' viability for stateful-adjacent AI workloads</li>
-        </ul>
-      </article>
-
-      <!-- archive row -->
-      <article class="proj reveal" style="grid-column: 1 / -1; padding: 24px 28px;">
-        <div class="pkn"><span>where it started · early projects</span><span>archive</span></div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px;">
-          <div>
-            <h3 style="font-size: 18px;">
-              <a href="https://regressive-underload.web.app/" target="_blank" rel="noopener">Regressive Underload ↗</a>
-              <a href="https://github.com/ryderpongracic1/regressive-underload" target="_blank" rel="noopener" class="aux">GitHub ↗</a>
-            </h3>
-            <div class="stack">a personal lifting-metrics utility.</div>
-            <ul><li>An early deep-dive into application logic and state management — built to track, calculate, and optimize personal gym training data.</li></ul>
-          </div>
-          <div>
-            <h3 style="font-size: 18px;"><a href="https://github.com/ryderpongracic1/bible-verse-alarm-clock" target="_blank" rel="noopener">Bible Verse Alarm Clock ↗</a></h3>
-            <div class="stack">React Native · Bible API · iOS audio.</div>
-            <ul><li>A custom alarm that requires typing a Bible verse to dismiss — real-time character validation, verse API integration with offline fallback, and continuous iOS background audio playback.</li></ul>
-          </div>
-        </div>
-      </article>
-
-    </div>
-  </section>
-
-  <!-- ─── § 05  Contact ──────────────────────────────────────────── -->
-  <section class="sec contact" id="contact">
-    <div class="sec-head" style="grid-column: 1 / -1;">
-      <span class="num">§ 05</span>
-      <span class="title">Let's connect</span>
-      <span class="right">Atlanta, GA</span>
-    </div>
-    <div class="contact-intro reveal">
-      <p class="big">Let's build<br/><span class="it">dependable systems.</span></p>
-      <p class="contact-note">I'm glad to talk about backend engineering, distributed systems, data infrastructure, and early-career software roles.</p>
-      <a class="contact-cta" href="mailto:ryderjmp@gmail.com">Email Ryder ↗</a>
-    </div>
-    <dl class="reveal">
-      <dt>Email</dt><dd><a href="mailto:ryderjmp@gmail.com">ryderjmp@gmail.com</a></dd>
-      <dt>GitHub</dt><dd><a href="https://github.com/ryderpongracic1" target="_blank" rel="noopener">github.com/ryderpongracic1</a></dd>
-      <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/rpongracic" target="_blank" rel="noopener">linkedin.com/in/rpongracic</a></dd>
-      <dt>Based in</dt><dd>Atlanta, Georgia</dd>
-      <dt>Resume</dt><dd><a href="resume.pdf" download>Download PDF ↓</a></dd>
-      <dt>Portfolio</dt><dd><button class="print-btn" onclick="window.print()">Save as PDF ↓</button></dd>
-    </dl>
-  </section>
-
-  <footer>
-    <div>© 2026 Ryder Pongracic</div>
-    <div class="mid">— fin —</div>
-    <div class="right">Vol. I · Last updated Aug '26</div>
+    </section>
+    <section id="archive">
+      <h2>Additional work</h2>
+      <dl>
+        <dt><a href="https://pftng.org/">Praying for the Next Generation</a></dt>
+        <dd>As a volunteer, I built the Firebase backend, OAuth sign-in and several screens for a nonprofit’s mobile app using Ionic, React and Capacitor.</dd>
+        <dt><a href="https://github.com/andomo3/hackalytics2026">SafeTransit</a></dt>
+        <dd>At Hackalytics 2026, our team modeled crowd density at Seattle’s Lumen Field. A FastAPI service supplied predictions and safety thresholds to a React dashboard.</dd>
+        <dt><a href="https://github.com/ssantra616/TORI">TORI</a></dt>
+        <dd>I implemented navigation and object state for a virtual architecture tour in Unity and C# at AIATL. The VR prototype ran separately from the team’s React Native Web interface.</dd>
+        <dt><a href="https://github.com/ryderpongracic1/cf_ai_chatbot">Cloudflare Workers chatbot</a></dt>
+        <dd>I built a chat service that routes requests to language model APIs from Cloudflare Workers.</dd>
+        <dt><a href="https://regressive-underload.web.app/">Regressive Underload</a></dt>
+        <dd>I wrote a lifting log to track training data and calculate workout metrics. The <a href="https://github.com/ryderpongracic1/regressive-underload">source is on GitHub</a>.</dd>
+        <dt><a href="https://github.com/ryderpongracic1/bible-verse-alarm-clock">Bible Verse Alarm Clock</a></dt>
+        <dd>This React Native alarm plays audio in the background on iOS until the user types a verse correctly. It checks each character and falls back to a saved verse when offline.</dd>
+      </dl>
+    </section>
+  </main>
+  <footer id="contact">
+    <a href="mailto:ryderjmp@gmail.com">ryderjmp@gmail.com</a>
+    <a href="resume.pdf" download="Ryder_Pongracic_Resume.pdf">Download résumé</a>
+    <button type="button" onclick="window.print()">Print or save portfolio as PDF</button>
+    <a href="#top">Back to top</a>
   </footer>
-</main>
-
-<script>
-  const glow = document.querySelector('.cursor-glow');
-  const ring = document.querySelector('.cursor-ring');
-  let rx = window.innerWidth / 2, ry = window.innerHeight / 2;
-  let gx = rx, gy = ry;
-
-  window.addEventListener('pointermove', (e) => {
-    rx = e.clientX; ry = e.clientY;
-    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-  });
-
-  (function loop() {
-    gx += (rx - gx) * 0.12;
-    gy += (ry - gy) * 0.12;
-    glow.style.transform = `translate3d(${gx}px, ${gy}px, 0)`;
-    requestAnimationFrame(loop);
-  })();
-
-  document.querySelectorAll('a, button').forEach(el => {
-    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hot'));
-    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hot'));
-  });
-
-  const io = new IntersectionObserver(
-    (entries) => entries.forEach(e => e.isIntersecting && e.target.classList.add('on')),
-    { threshold: 0.08 }
-  );
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-</script>
 </body>
 </html>
